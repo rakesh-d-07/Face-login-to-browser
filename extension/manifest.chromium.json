@@ -1,9 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "RustFace Site Lock",
-  "version": "0.1",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujfogsGUh9dSgFvRykTvRZpTXDZMlGg1gFa97lrvTgPdc1CsgPrxirtxjpevnNo/0v3NHzi82b2M8nY2hz3aILeClFlVweJchHlWwxxZ254FyPVhXO6DjxfREFuIH9qH6G2jhUth7gACUuoyAX79Gd84jGEfD14KipbK6qW0uLr1H535yVfFFyEP52NIdU0Xev7rE1UOWrDuhHJQc8637e7rWfU4dw2SFbcxPb5L7s7mHy1LNtwZWfAk2b1WS7ry2cH41Ln7ZDO3TkhF7Iv1MESxnlyPRL5/E47+JX7ZTvYAIB7Cnwbqt6T2az8vN0QDX8rWDwCRcsVJ5zpMrRtRLQIDAQAB",
-  "permissions": ["tabs", "storage"],
-  "host_permissions": ["http://127.0.0.1/*"],
-  "background": { "service_worker": "background.js" }
-}
