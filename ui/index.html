@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WinLock</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="pinScreen" class="card" hidden>
+  <h1 id="pinTitle">Enter PIN</h1>
+  <input id="pin" type="password" placeholder="PIN or password (6+ characters)">
+  <input id="pin2" type="password" placeholder="Repeat PIN or password">
+  <label><input id="show" type="checkbox"> Show PIN or password</label>
+  <div id="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+  <button id="pinButton">Continue</button>
+</section>
+
+<main id="home" hidden>
+  <section class="card">
+    <h2>Apps to lock</h2>
+    <input id="search" placeholder="Search apps">
+    <ul id="apps"></ul>
+  </section>
+  <section class="card">
+    <h2>Websites to lock</h2>
+    <div class="row"><input id="site" placeholder="instagram.com"><button id="addSite">Add</button></div>
+    <ul id="sites"></ul>
+  </section>
+  <footer><button id="save">Save</button><button id="start">Start lock</button></footer>
+</main>
+<dialog id="confirm">
+  <form method="dialog" style="display:grid;gap:10px">
+    <label for="again">Enter your PIN or password to save</label>
+    <input id="again" type="password" required autofocus>
+    <button value="ok">Confirm</button>
+    <button value="cancel" formnovalidate>Cancel</button>
+  </form>
+</dialog>
+<p id="message" role="status">Loading…</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const send = data => window.ipc.postMessage(JSON.stringify(data));
+const say = text => $("message").textContent = text;
+let apps = [], ticked = new Set(), sites = [], setup = false;
+
+function row(...parts) {
+  const li = document.createElement("li");
+  li.append(...parts);
+  return li;
+}
+function drawApps() {
+  const find = $("search").value.toLowerCase();
+  $("apps").replaceChildren(...apps.filter(a => a.name.toLowerCase().includes(find)).map(a => {
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: ticked.has(a.exe) });
+    box.onchange = () => box.checked ? ticked.add(a.exe) : ticked.delete(a.exe);
+    const label = document.createElement("label");
+    const logo = a.icon ? Object.assign(document.createElement("img"), { src: a.icon, alt: "" })
+      : Object.assign(document.createElement("b"), { textContent: a.name[0].toUpperCase() });
+    logo.className = "logo";
+    label.append(box, logo, a.name, Object.assign(document.createElement("small"), { textContent: a.exe }));
+    return row(label);
+  }));
+}
+function drawSites() {
+  $("sites").replaceChildren(...sites.map(s => {
+    const remove = Object.assign(document.createElement("button"), { textContent: "Remove" });
+    remove.onclick = () => { sites = sites.filter(x => x !== s); drawSites(); say("Press Save to keep this change."); };
+    return row(s, remove);
+  }));
+}
+function receive(m) {
+  say(m.message || "");
+  if (m.screen === "pin") {
+    setup = m.setup;
+    $("pinScreen").hidden = false;
+    $("pinTitle").textContent = setup ? "Create your PIN" : "Enter PIN";
+    $("pin").focus();
+  }
+  if (m.screen === "home") {
+    apps = m.apps; ticked = new Set(m.locked); sites = m.sites;
+    $("pinScreen").hidden = true; $("home").hidden = false;
+    drawApps(); drawSites();
+  }
+}
+$("pinButton").onclick = () => {
+  if ($("pin").value !== $("pin2").value) return say("The PINs do not match.");
+  const typed = $("pin").value;
+  if (setup && typed.length < 6) return say(`Use at least 6 characters. The box has ${typed.length} characters.`);
+  send({ cmd: "pin", pin: $("pin").value });
+  $("pin").value = $("pin2").value = "";
+};
+for (const id of ["pin", "pin2"]) $(id).onkeydown = e => { if (e.key === "Enter") $("pinButton").click(); };
+$("show").onchange = () => $("pin").type = $("pin2").type = $("show").checked ? "text" : "password";
+// Number buttons, for when the keyboard does not work.
+let box = "pin";
+for (const id of ["pin", "pin2"]) $(id).onfocus = () => box = id;
+for (const key of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "⌫"]) {
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: key });
+  button.onclick = () => {
+    const input = $(box);
+    input.value = key === "Clear" ? "" : key === "⌫" ? input.value.slice(0, -1) : input.value + key;
+    say(`${box === "pin" ? "PIN" : "Repeat PIN"}: ${input.value.length} characters`);
+  };
+  $("pad").append(button);
+}
+$("search").oninput = drawApps;
+$("addSite").onclick = () => {
+  const s = $("site").value.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "");
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s)) return say("Type a website like instagram.com");
+  if (!sites.includes(s)) sites.push(s);
+  $("site").value = ""; drawSites(); say("Press Save to keep this change.");
+};
+$("site").onkeydown = e => { if (e.key === "Enter") $("addSite").click(); };
+$("save").onclick = () => { $("again").value = ""; $("confirm").returnValue = ""; $("confirm").showModal(); };
+$("confirm").onclose = () => {
+  if ($("confirm").returnValue === "ok") send({ cmd: "save", pin: $("again").value, apps: [...ticked], sites });
+  else say("Not saved.");
+};
+$("start").onclick = () => send({ cmd: "start" });
+send({ cmd: "ready" });
+</script>
+</body>
+</html>

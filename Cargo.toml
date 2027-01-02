@@ -1,0 +1,41 @@
+[package]
+<<<<<<< HEAD
+name = "rustface"
+<<<<<<< HEAD
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+opencv = { version = "0.94", default-features = false, features = ["clang-runtime", "videoio", "highgui", "imgproc", "imgcodecs", "objdetect"] }
+=======
+=======
+name = "winlock"
+>>>>>>> a96ee73 (Rakesh D updates)
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+<<<<<<< HEAD
+opencv = { version = "0.94", default-features = false, features = ["clang-runtime", "videoio", "highgui", "imgproc", "imgcodecs", "objdetect"] }
+scrypt = { version = "0.11", default-features = false }
+getrandom = "0.2"
+rpassword = "7"
+tiny_http = "0.12"
+
+[profile.release]
+opt-level = 3
+
+[[bin]]
+name = "rustface-service"
+path = "src/bin/service.rs"
+>>>>>>> 6660661 (New)
+=======
+argon2 = { version = "0.5", features = ["std"] }
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "=0.32.1"
+tao = "=0.31.1"
+wry = "=0.48.1"
+>>>>>>> a96ee73 (Rakesh D updates)

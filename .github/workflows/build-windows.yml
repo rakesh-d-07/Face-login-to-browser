@@ -1,0 +1,35 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build winlock.exe
+        run: |
+          rustup update stable
+          cargo +stable build --release
+        env:
+          # The exe then runs without the Visual C++ runtime installed.
+          RUSTFLAGS: -C target-feature=+crt-static
+
+      - name: Collect files
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item target/release/winlock.exe, README.md dist
+          Copy-Item extension dist -Recurse
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WinLock-windows
+          path: dist
+          if-no-files-found: error

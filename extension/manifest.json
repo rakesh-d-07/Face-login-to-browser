@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+<<<<<<< HEAD
+  "name": "RustFace Web Lock",
+  "version": "0.2",
+  "permissions": ["tabs", "storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "scripts": ["sites.js", "background.js"] },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" },
+  "browser_specific_settings": {
+    "gecko": { "id": "weblock@rustface.local", "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] } }
+  }
+=======
+  "name": "WinLock Site Lock",
+  "version": "1.0",
+  "permissions": ["tabs", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" }
+>>>>>>> a96ee73 (Rakesh D updates)
+}
